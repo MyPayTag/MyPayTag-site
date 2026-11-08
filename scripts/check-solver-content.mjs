@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const repoRoot = process.cwd();
-const homepage = readFileSync(join(repoRoot, "src/app/page.tsx"), "utf8");
+const homepage = readFileSync(join(repoRoot, "src/components/home/home-page.tsx"), "utf8");
+const resources = readFileSync(join(repoRoot, "src/lib/i18n/resources.ts"), "utf8");
+const english = resources.slice(resources.indexOf("const en = {"), resources.indexOf("const sv = {"));
 const playgroundRoute = readFileSync(join(repoRoot, "src/app/api/playground/call/route.ts"), "utf8");
 const playgroundExamples = readFileSync(join(repoRoot, "src/lib/playground/examples.ts"), "utf8");
 const explainer = readFileSync(
@@ -28,7 +30,7 @@ const forbiddenPatterns = [
   /private resolver env/i,
 ];
 
-const publicContent = `${homepage}\n${explainer}`;
+const publicContent = `${homepage}\n${english}\n${explainer}`;
 for (const pattern of forbiddenPatterns) {
   if (pattern.test(publicContent)) {
     throw new Error(`Solver public content contains forbidden private-boundary term: ${pattern}`);
@@ -39,11 +41,11 @@ if (!homepage.includes("NEAR Intents / 1Click")) {
   throw new Error("Homepage solver section is missing NEAR Intents / 1Click");
 }
 
-if (!homepage.includes("Phase 1 MVP adapter") && !homepage.includes("Phase 1 execution adapter")) {
+if (!homepage.includes('phase: "phaseOneAdapter"') || !english.includes("Phase 1 MVP adapter")) {
   throw new Error("Homepage does not label NEAR 1Click as Phase 1/MVP execution content");
 }
 
-if (!/NEAR 1Click[^.]{0,140}MVP swap and bridge execution adapter/i.test(homepage)) {
+if (!/NEAR 1Click[^.]{0,140}MVP swap and bridge execution adapter/i.test(english)) {
   throw new Error("Homepage does not describe NEAR 1Click as the MVP swap and bridge adapter");
 }
 
@@ -88,11 +90,12 @@ if (!playgroundRoute.includes("MYPAYTAG_PLAYGROUND_PHASE2_DEMO_MODE")) {
   throw new Error("Playground broad solver fanout is missing an explicit Phase 2 demo gate");
 }
 
-if (!/simulateQuotes[\s\S]{0,600}Phase 2/i.test(playgroundExamples)) {
+if (!/operation: "simulateQuotes"[\s\S]{0,180}eyebrowKey: "phaseTwoEyebrow"/.test(playgroundExamples) ||
+    !english.includes('phaseTwoEyebrow: "Phase 2 SDK simulation"')) {
   throw new Error("Playground broad solver fanout example is not visibly labeled Phase 2");
 }
 
-if (/simulateQuotes[\s\S]{0,600}\bis (?:an? )?MVP backend path\b/i.test(playgroundExamples)) {
+if (/phaseTwoDescription:[\s\S]{0,600}\bis (?:an? )?MVP backend path\b/i.test(english)) {
   throw new Error("Playground broad solver fanout example must not be described as an MVP backend path");
 }
 
@@ -109,7 +112,7 @@ console.log("solver_content_ok");
 function hasPhaseTwoHomepageCard(adapterName) {
   const escaped = escapeRegExp(adapterName);
   const cardPattern = new RegExp(
-    `phase:\\s*"Phase 2 adapter"[\\s\\S]{0,260}name:\\s*"${escaped}"|name:\\s*"${escaped}"[\\s\\S]{0,260}phase:\\s*"Phase 2 adapter"`,
+    `phase:\\s*"phaseTwoAdapter"[\\s\\S]{0,260}name:\\s*"${escaped}"|name:\\s*"${escaped}"[\\s\\S]{0,260}phase:\\s*"phaseTwoAdapter"`,
   );
 
   return cardPattern.test(homepage);

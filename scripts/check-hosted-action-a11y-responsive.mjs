@@ -4,6 +4,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const client = readFileSync(join(root, "src/components/hosted-action/route-selection-client.tsx"), "utf8");
 const loader = readFileSync(join(root, "src/components/hosted-action/protected-route-selection-page.tsx"), "utf8");
+const resources = readFileSync(join(root, "src/lib/i18n/resources.ts"), "utf8");
 
 const findings = [];
 
@@ -40,8 +41,13 @@ if (!client.includes("disabled={!isReady || pending}")) {
   findings.push("Submit buttons must be disabled when action state is not ready or submission is pending.");
 }
 
-if (!loader.includes("Loading route selection") || !loader.includes("Route selection unavailable")) {
-  findings.push("Loading and unavailable states need visible text.");
+for (const [key, english] of [
+  ["loadingTitle", "Loading route selection"],
+  ["unavailableTitle", "Route selection unavailable"],
+]) {
+  if (!loader.includes(`t("${key}")`) || !resources.includes(english)) {
+    findings.push(`Loader state "${key}" needs visible text.`);
+  }
 }
 
 if (/tracking-\[[^\]]*-\d/.test(client)) {

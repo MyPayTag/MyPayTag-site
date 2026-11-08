@@ -4,6 +4,8 @@ import { CheckCircle2, Circle, GitBranch, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { BackButton } from "@/components/navigation/back-button";
+import type { TranslationKey } from "@/lib/i18n/namespaces";
+import { useTypedTranslation } from "@/lib/i18n/use-typed-translation";
 import type {
   HostedActionState,
   ReceivePath,
@@ -16,38 +18,41 @@ interface RouteSelectionClientProps {
   submitUrl: string;
 }
 
-const stateCopy: Record<HostedActionState, { title: string; body: string }> = {
+type ActionKey = TranslationKey<"hostedAction">;
+
+const stateCopy: Record<HostedActionState, { title: ActionKey; body: ActionKey }> = {
   ready: {
-    title: "Choose receive defaults",
-    body: "Review each chain and token channel. Channels with one PayToDapp are ready; channels with multiple PayToDapps need a default.",
+    title: "readyTitle",
+    body: "readyDescription",
   },
   denied: {
-    title: "No default changed",
-    body: "Your existing receive preferences were not changed.",
+    title: "unchangedTitle",
+    body: "unchangedDescription",
   },
   selected_route: {
-    title: "Default saved",
-    body: "This receive channel can now use the selected PayToDapp by default.",
+    title: "savedTitle",
+    body: "savedDescription",
   },
   expired: {
-    title: "This link expired",
-    body: "Restart from the app that sent you here.",
+    title: "linkExpiredTitle",
+    body: "restartFromApp",
   },
   invalid: {
-    title: "This link cannot be used",
-    body: "Restart from the app that sent you here.",
+    title: "linkInvalidTitle",
+    body: "restartFromApp",
   },
   completed: {
-    title: "This action is complete",
-    body: "There is nothing else to do here.",
+    title: "actionCompleteTitle",
+    body: "actionCompleteDescription",
   },
   restart_required: {
-    title: "Restart required",
-    body: "Open a fresh route-selection link.",
+    title: "restartRequiredTitle",
+    body: "restartRequiredDescription",
   },
 };
 
 export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClientProps) {
+  const { t } = useTypedTranslation("hostedAction");
   const [state, setState] = useState<HostedActionState>(action.state);
   const paths = useMemo(() => action.paths ?? [], [action.paths]);
   const [selectedPathId, setSelectedPathId] = useState(() => paths[0]?.id ?? "");
@@ -121,22 +126,22 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
             <GitBranch size={24} aria-hidden="true" />
           </div>
           <h1 className="mt-5 text-3xl font-semibold leading-tight text-[#111611] sm:text-4xl">
-            {copy.title}
+            {t(copy.title)}
           </h1>
-          <p className="mt-3 text-base leading-7 text-[#586250]">{copy.body}</p>
+          <p className="mt-3 text-base leading-7 text-[#586250]">{t(copy.body)}</p>
 
           {action.mockMode ? (
             <div className="mt-5 rounded-md border border-[#d7b45a] bg-[#fff8e3] p-3 text-sm font-semibold leading-6 text-[#6d4a00]">
-              Local mock mode is on. This route-selection data is a development fixture, not hosted staging data.
+              {t("mockNotice")}
             </div>
           ) : null}
 
           <div className="mt-6 rounded-md border border-[#dfe5d7] bg-[#fbfcf8] p-4 text-sm leading-6 text-[#586250]">
             <span className="font-semibold text-[#151713]">{action.maskedIdentifier}</span>
             <span className="mx-2 text-[#9aa493]">/</span>
-            <span>{paths.length} channels</span>
+            <span>{t(paths.length === 1 ? "oneChannel" : "channelCount", { count: paths.length })}</span>
             <span className="mx-2 text-[#9aa493]">/</span>
-            <span>{totalChoices} PayToDapp options</span>
+            <span>{t(totalChoices === 1 ? "oneAppOption" : "appOptionCount", { count: totalChoices })}</span>
           </div>
 
           <div className="mt-5 grid gap-3">
@@ -144,7 +149,7 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
               paths.map((path) => {
                 const active = selectedPath?.id === path.id;
                 const optionCount = path.options.length;
-                const status = optionCount === 1 ? "Single option" : `${optionCount} options`;
+                const status = optionCount === 1 ? t("singleOption") : t("optionCount", { count: optionCount });
 
                 return (
                   <button
@@ -178,7 +183,7 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
             ) : (
               <div className="rounded-md border border-[#dfe5d7] bg-white p-5">
                 <p className="text-sm leading-6 text-[#586250]">
-                  Receive channels are hidden for this action state.
+                  {t("channelsHidden")}
                 </p>
               </div>
             )}
@@ -193,12 +198,12 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
                   {selectedPath.label}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold leading-snug text-[#151713]">
-                  {needsDefault ? "Select the default PayToDapp" : selectedOption.name}
+                  {needsDefault ? t("chooseDefaultTitle") : selectedOption.name}
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-[#586250]">
                   {needsDefault
-                    ? "More than one PayToDapp can receive this channel. Choose the default MyPayTag should use."
-                    : "This channel has one active PayToDapp. No default selection is needed."}
+                    ? t("chooseDefaultDescription")
+                    : t("singleAppDescription")}
                 </p>
               </div>
 
@@ -246,7 +251,7 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
                     type="button"
                   >
                     <CheckCircle2 size={18} aria-hidden="true" />
-                    Save default
+                    {t("saveDefault")}
                   </button>
                   <button
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-[#cbd4c3] bg-white px-5 text-sm font-semibold text-[#2c3429] transition hover:bg-[#f1f4ec] disabled:text-[#9aa493]"
@@ -255,7 +260,7 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
                     type="button"
                   >
                     <XCircle size={18} aria-hidden="true" />
-                    Leave unchanged
+                    {t("leaveUnchanged")}
                   </button>
                 </div>
               ) : null}
@@ -263,7 +268,7 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
           ) : (
             <div className="rounded-md border border-[#dfe5d7] bg-white p-5">
               <p className="text-sm leading-6 text-[#586250]">
-                Receive channel details are unavailable for this action state.
+                {t("detailsUnavailable")}
               </p>
             </div>
           )}
@@ -274,19 +279,20 @@ export function RouteSelectionClient({ action, submitUrl }: RouteSelectionClient
 }
 
 function PayToAppDetails({ option }: { option: RouteOption }) {
+  const { t } = useTypedTranslation("hostedAction");
   return (
     <div className="rounded-md border border-[#dfe5d7] bg-white p-5">
       <h3 className="text-lg font-semibold text-[#151713]">{option.name}</h3>
       <p className="mt-2 text-sm leading-6 text-[#586250]">{option.detail}</p>
       <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
         <div>
-          <dt className="font-semibold text-[#151713]">Added</dt>
+          <dt className="font-semibold text-[#151713]">{t("added")}</dt>
           <dd className="mt-1 text-[#586250]">{option.addedAt}</dd>
         </div>
         <div className="sm:col-span-2">
-          <dt className="font-semibold text-[#151713]">Visible scope</dt>
+          <dt className="font-semibold text-[#151713]">{t("visibleScope")}</dt>
           <dd className="mt-1 text-[#586250]">
-            Eligible only for this action&apos;s chain, token, Paytag, and signed-in user context.
+            {t("scopeDescription")}
           </dd>
         </div>
       </dl>

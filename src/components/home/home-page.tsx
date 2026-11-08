@@ -49,50 +49,50 @@ const ecosystemStepKeys = [
 const solverCards = [
   {
     name: "NEAR Intents / 1Click",
-    phase: "Phase 1 MVP adapter",
-    bestFor: "Crypto-to-crypto swaps, cross-chain stablecoin delivery, and distribution-channel fees.",
-    text: "NEAR 1Click is the MVP swap and bridge execution adapter for the first SmarTrust launch path. MyPayTag resolves the Paytag and route first; SmarTrust can then use NEAR 1Click when the selected payment requires swap or bridge execution.",
+    phase: "phaseOneAdapter",
+    bestFor: "nearAdapterBestFor",
+    text: "nearAdapterDescription",
   },
   {
     name: "LI.FI",
-    phase: "Phase 2 adapter",
-    bestFor: "EVM and Solana routing, bridge/DEX aggregation, and wallet-controlled execution.",
-    text: "LI.FI is an aggregator/router with a practical developer surface for fetching quotes, executing cross-chain transfers, and tracking status. Its quote model can return an estimated result plus a transaction request that a wallet can sign, which fits payor-wallet UX well.",
+    phase: "phaseTwoAdapter",
+    bestFor: "lifiAdapterBestFor",
+    text: "lifiAdapterDescription",
   },
   {
     name: "Squid",
-    phase: "Phase 2 adapter",
-    bestFor: "Broad chain coverage, cross-chain swaps, bridges, contract calls, and Cosmos/Axelar-style routes.",
-    text: "Squid is useful when MyPayTag needs breadth across ecosystems. It covers swaps, bridges, and contract calls across many chains, and its Boost model points toward fast optimistic settlement for eligible routes.",
+    phase: "phaseTwoAdapter",
+    bestFor: "squidAdapterBestFor",
+    text: "squidAdapterDescription",
   },
   {
     name: "0x Cross-Chain API",
-    phase: "Phase 2 adapter",
-    bestFor: "Cross-chain payments, EVM/Solana routing, stablecoin settlement, fallback paths, and progress tracking.",
-    text: "0x is especially relevant because cross-chain payments are part of its positioning. It can become a high-quality execution adapter for stablecoin payment flows where quote speed, fallback behavior, and execution tracking matter.",
+    phase: "phaseTwoAdapter",
+    bestFor: "zeroXAdapterBestFor",
+    text: "zeroXAdapterDescription",
   },
   {
     name: "Across",
-    phase: "Phase 2 adapter",
-    bestFor: "Fast EVM/L2 stablecoin bridging with lower route complexity where supported.",
-    text: "Across is narrower than broad solver networks, but that can be a strength. For supported EVM and L2 stablecoin transfers, it offers a simpler bridge-focused path that can be easier to evaluate and present to PayingDapps.",
+    phase: "phaseTwoAdapter",
+    bestFor: "acrossAdapterBestFor",
+    text: "acrossAdapterDescription",
   },
   {
     name: "LayerZero / Stargate",
-    phase: "Phase 2 adapter",
-    bestFor: "Cross-chain token transfers, OFT assets, LayerZero ecosystem routes, and Stargate-supported stablecoins.",
-    text: "LayerZero Value Transfer and Stargate matter where token transfer infrastructure is already strong. MyPayTag should treat them as execution adapters that need careful asset canonicalization, not as recipient-resolution systems.",
+    phase: "phaseTwoAdapter",
+    bestFor: "layerZeroAdapterBestFor",
+    text: "layerZeroAdapterDescription",
   },
-];
+] as const;
 
 const cubidPassportUrl = "https://passport.cubid.me";
 
 const cubidIdentityTasks = [
-  "Elevate a verified stamp into a Paytag",
-  "Create or select an opaque Cubid-backed Paytag",
-  "Choose explicit raw-stamp Paytag exposure",
-  "Grant or revoke MyPayTag paytag validation consent",
-];
+  "identityElevateStamp",
+  "identityOpaquePaytag",
+  "identityRawExposure",
+  "identityConsent",
+] as const;
 
 const registeredPayToWallets = [
   {
@@ -285,18 +285,13 @@ export function HomePage() {
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#9fd3a5]">
-                Phase 1 execution adapter
+                {tMarketing("solverPhaseEyebrow")}
               </p>
               <h2 className="mt-4 text-4xl font-semibold leading-tight">
-                NEAR 1Click is the MVP swap and bridge path for SmarTrust.
+                {tMarketing("solverMvpTitle")}
               </h2>
               <p className="mt-5 text-sm leading-7 text-[#c9d7c4]">
-                Phase 1 is paytag to MyPayTag route selection to SmarTrust as
-                the first PayingDapp and PayToDapp. Same-chain same-token
-                transfers can go through MyPayTag or be handled locally by the
-                PayingDapp, while swap and bridge paths use NEAR 1Click as the
-                MVP execution adapter. Broader fanout and generic adapters stay
-                Phase 2.
+                {tMarketing("solverMvpDescription")}
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
@@ -306,13 +301,13 @@ export function HomePage() {
                   key={solver.name}
                 >
                   <p className="text-xs font-semibold uppercase tracking-normal text-[#9fd3a5]">
-                    {solver.phase}
+                    {tMarketing(solver.phase)}
                   </p>
                   <h3 className="text-lg font-semibold">{solver.name}</h3>
                   <p className="mt-3 text-sm font-semibold leading-6 text-[#9fd3a5]">
-                    {solver.bestFor}
+                    {tMarketing(solver.bestFor)}
                   </p>
-                  <p className="mt-3 text-sm leading-6 text-[#d7e1d2]">{solver.text}</p>
+                  <p className="mt-3 text-sm leading-6 text-[#d7e1d2]">{tMarketing(solver.text)}</p>
                 </article>
               ))}
             </div>
@@ -324,43 +319,42 @@ export function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-8 px-6 py-14 lg:grid-cols-[1fr_1fr] lg:px-8">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#176b46]">
-              Developer-led, user-safe
+              {tMarketing("integrationEyebrow")}
             </p>
             <h2 className="mt-4 text-4xl font-semibold leading-tight">
-              Built to reduce integration surface area while keeping identity,
-              routing, and execution boundaries clear.
+              {tMarketing("integrationTitle")}
             </h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {[
+            {([
               {
                 icon: Code2,
-                title: "MVP resolve API",
-                text: "PayingDapps ask MyPayTag to resolve a Paytag into a safe status or provider intent.",
+                title: "resolveCardTitle",
+                text: "resolveCardDescription",
               },
               {
                 icon: WalletCards,
-                title: "Provider-built intents",
-                text: "PayToDapps register receive capabilities, then build the provider intent only when selected.",
+                title: "intentCardTitle",
+                text: "intentCardDescription",
               },
               {
                 icon: GitBranch,
-                title: "Cubid-owned identity",
-                text: "Cubid owns verified stamps, consent, and aliases; MyPayTag owns route preference and intent orchestration.",
+                title: "identityCardTitle",
+                text: "identityCardDescription",
               },
               {
                 icon: CircleDollarSign,
-                title: "MVP NEAR execution",
-                text: "SmarTrust swap and bridge paths use NEAR 1Click first; broad solver fanout remains Phase 2.",
+                title: "executionCardTitle",
+                text: "executionCardDescription",
               },
-            ].map((item) => {
+            ] as const).map((item) => {
               const Icon = item.icon;
 
               return (
                 <div className="rounded-md border border-[#d9dfd1] bg-white p-5" key={item.title}>
                   <Icon className="text-[#245c8d]" size={22} aria-hidden="true" />
-                  <h3 className="mt-4 text-base font-semibold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#586250]">{item.text}</p>
+                  <h3 className="mt-4 text-base font-semibold">{tMarketing(item.title)}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#586250]">{tMarketing(item.text)}</p>
                 </div>
               );
             })}
@@ -372,16 +366,13 @@ export function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-8 border-b border-[#d9dfd1] px-6 py-14 lg:grid-cols-[0.78fr_1.22fr] lg:px-8">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#176b46]">
-              Cubid-owned identity
+              {tMarketing("passportEyebrow")}
             </p>
             <h2 className="mt-4 text-4xl font-semibold leading-tight">
-              Paytag identity work starts in Cubid Passport.
+              {tMarketing("passportTitle")}
             </h2>
             <p className="mt-4 text-sm leading-7 text-[#586250]">
-              MyPayTag owns payment route preference and provider intent
-              orchestration. Cubid Passport owns verified stamps, opaque
-              aliases, raw-stamp exposure choices, and Paytag validation
-              consent.
+              {tMarketing("passportDescription")}
             </p>
             <a
               className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-[#c8d4bf] bg-white px-5 text-sm font-semibold text-[#1e2b1d] transition hover:bg-[#f1f4ec]"
@@ -389,16 +380,16 @@ export function HomePage() {
               rel="noreferrer"
               target="_blank"
             >
-              Open Cubid Passport
+              {tButton("openPassport")}
               <ExternalLink size={16} aria-hidden="true" />
             </a>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {cubidIdentityTasks.map((task) => (
               <div className="rounded-md border border-[#d9dfd1] bg-[#fbfcf8] p-4" key={task}>
-                <p className="text-sm font-semibold leading-6 text-[#151713]">{task}</p>
+                <p className="text-sm font-semibold leading-6 text-[#151713]">{tMarketing(task)}</p>
                 <p className="mt-2 text-sm leading-6 text-[#586250]">
-                  Cubid issues a short-lived hosted action link for this task.
+                  {tMarketing("passportTaskDescription")}
                 </p>
               </div>
             ))}
@@ -406,10 +397,9 @@ export function HomePage() {
         </div>
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>
-            <h2 className="text-2xl font-semibold">Ready to build on Paytags?</h2>
+            <h2 className="text-2xl font-semibold">{tMarketing("buildTitle")}</h2>
             <p className="mt-2 text-sm leading-6 text-[#586250]">
-              Start with the track that matches your app, then wire the SDK
-              contracts into your product flow.
+              {tMarketing("buildDescription")}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -417,14 +407,14 @@ export function HomePage() {
               className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#176b46] px-5 text-sm font-semibold text-white transition hover:bg-[#12583a]"
               href="/reference"
             >
-              Open API reference
+              {tButton("openApiReference")}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <a
               className="inline-flex h-11 items-center justify-center rounded-md border border-[#c8d4bf] bg-white px-5 text-sm font-semibold text-[#1e2b1d] transition hover:bg-[#f1f4ec]"
               href="#tracks"
             >
-              Compare tracks
+              {tButton("compareTracks")}
             </a>
           </div>
         </div>
