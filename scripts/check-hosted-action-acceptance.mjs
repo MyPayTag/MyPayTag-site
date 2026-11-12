@@ -6,6 +6,7 @@ const client = readFileSync(join(root, "src/components/hosted-action/route-selec
 const loader = readFileSync(join(root, "src/components/hosted-action/protected-route-selection-page.tsx"), "utf8");
 const mockActions = readFileSync(join(root, "src/lib/mock-actions.ts"), "utf8");
 const hostedActions = readFileSync(join(root, "src/lib/hosted-actions.ts"), "utf8");
+const resources = readFileSync(join(root, "src/lib/i18n/resources.ts"), "utf8");
 
 const requiredStates = [
   "ready",
@@ -26,13 +27,15 @@ const requiredMockActions = [
 ];
 
 const requiredCopy = [
-  "Choose receive defaults",
-  "No default changed",
-  "Default saved",
-  "This link expired",
-  "This link cannot be used",
-  "This action is complete",
-  "Restart required",
+  ["readyTitle", "Choose receive defaults"],
+  ["unchangedTitle", "No default changed"],
+  ["savedTitle", "Default saved"],
+  ["linkExpiredTitle", "This link expired"],
+  ["linkInvalidTitle", "This link cannot be used"],
+  ["actionCompleteTitle", "This action is complete"],
+  ["restartRequiredTitle", "Restart required"],
+  ["mockNotice", "Local mock mode is on"],
+  ["channelsHidden", "Receive channels are hidden for this action state."],
 ];
 
 const findings = [];
@@ -49,8 +52,8 @@ for (const actionId of requiredMockActions) {
   }
 }
 
-for (const copy of requiredCopy) {
-  if (!client.includes(copy)) {
+for (const [key, copy] of requiredCopy) {
+  if (!client.includes(`"${key}"`) || !resources.includes(copy)) {
     findings.push(`Route selection UI copy is missing "${copy}"`);
   }
 }
@@ -65,7 +68,7 @@ if (!client.includes("selectedRouteId") || !hostedActions.includes("selectedRout
   findings.push("Selected route submission is not wired through the client and backend helper.");
 }
 
-if (!loader.includes("Sign in to choose receive routes")) {
+if (!loader.includes("<SignedInOnly") || !loader.includes('title={t("signInTitle")}')) {
   findings.push("Route-selection loader does not require signed-in user context.");
 }
 
@@ -81,16 +84,8 @@ if (!hostedActions.includes("canUseMockHostedActions") || !hostedActions.include
   findings.push("Hosted action backend failures must fail closed outside explicit local mock mode.");
 }
 
-if (!client.includes("Local mock mode is on")) {
-  findings.push("Route selection UI does not visibly label local mock-mode fixtures.");
-}
-
 if (/CUBID_API_KEY|SUPABASE_SERVICE|PROVIDER_CALLBACK|DATABASE_URL/.test(`${client}\n${loader}\n${mockActions}\n${hostedActions}`)) {
   findings.push("Hosted action code references server-only secret names.");
-}
-
-if (!client.includes("Receive channels are hidden for this action state.")) {
-  findings.push("Terminal action states need visible safe empty-state copy.");
 }
 
 if (findings.length > 0) {

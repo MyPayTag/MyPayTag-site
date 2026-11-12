@@ -14,6 +14,7 @@ import { useMemo, useState } from "react";
 
 import { SignedInOnly } from "@/components/cubid/signed-in-only";
 import { LocaleFixtureControl } from "@/components/i18n/locale-fixture-control";
+import { useTypedTranslation } from "@/lib/i18n/use-typed-translation";
 
 type DeveloperEnvironment = "testnet" | "mainnet";
 
@@ -26,29 +27,31 @@ interface ProvisionedApp {
 
 const appHistory = [
   {
-    event: "Resolve request",
-    detail: "Base USDC route returned two receive options",
+    event: "historyResolveTitle",
+    detail: "historyResolveDescription",
     time: "2026-06-24 15:02 UTC",
   },
   {
-    event: "Intent created",
-    detail: "TreasuryDesk created a 125.00 USDT intent",
+    event: "historyIntentTitle",
+    detail: "historyIntentDescription",
     time: "2026-06-24 14:50 UTC",
   },
   {
-    event: "Route selected",
-    detail: "SmarTrust Wallet set as default for Base USDC",
+    event: "historyRouteTitle",
+    detail: "historyRouteDescription",
     time: "2026-06-23 18:43 UTC",
   },
-];
+] as const;
 
 export function DeveloperConsole() {
+  const { t } = useTypedTranslation("developer");
+  const { t: tCommon } = useTypedTranslation("common");
   const [apiKeyVersion, setApiKeyVersion] = useState(1);
   const [provisionedApp, setProvisionedApp] = useState<ProvisionedApp | null>(null);
   const [marketingName, setMarketingName] = useState("SmarTrust Wallet");
   const [environment, setEnvironment] = useState<DeveloperEnvironment>("testnet");
   const [appUrl, setAppUrl] = useState("https://smartrust.example");
-  const [metadataError, setMetadataError] = useState<string | null>(null);
+  const [metadataError, setMetadataError] = useState<"metadataNameError" | "metadataUrlError" | null>(null);
   const [showOneTimeKey, setShowOneTimeKey] = useState(false);
   const [invites, setInvites] = useState(["maya@example.test"]);
   const [email, setEmail] = useState("");
@@ -66,11 +69,11 @@ export function DeveloperConsole() {
     const parsedUrl = parseAppUrl(nextUrl);
 
     if (!nextName) {
-      setMetadataError("Enter the app marketing name developers and users will recognize.");
+      setMetadataError("metadataNameError");
       return;
     }
     if (!parsedUrl) {
-      setMetadataError("Enter a valid http or https app URL.");
+      setMetadataError("metadataUrlError");
       return;
     }
 
@@ -99,21 +102,20 @@ export function DeveloperConsole() {
 
   return (
     <SignedInOnly
-      description="Developer tools are available after Cubid sign-in."
-      title="Sign in with Cubid"
+      description={t("signInDescription")}
+      title={t("signInTitle")}
     >
       <main className="min-h-screen bg-[#f7f8f4] text-[#151713]">
         <section className="border-b border-[#d9dfd1] bg-white">
           <div className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#176b46]">
-              Developer console
+              {t("consoleEyebrow")}
             </p>
             <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-normal sm:text-5xl">
-              API access for PayingDapps and PayToDapps
+              {t("consoleTitle")}
             </h1>
             <p className="mt-4 max-w-3xl text-base leading-7 text-[#586250]">
-              Developer account controls for app metadata, API provisioning,
-              key rotation, team access, and recent app history.
+              {t("consoleDescription")}
             </p>
           </div>
         </section>
@@ -125,16 +127,14 @@ export function DeveloperConsole() {
           <div className="rounded-lg border border-[#d9dfd1] bg-white p-5">
             <div className="flex items-center gap-3">
               <KeyRound className="text-[#176b46]" size={22} aria-hidden="true" />
-              <h2 className="text-xl font-semibold">Provisioned API</h2>
+              <h2 className="text-xl font-semibold">{t("provisionedApiTitle")}</h2>
             </div>
             <p className="mt-3 text-sm leading-6 text-[#586250]">
-              Register the app identity that will appear in developer and
-              policy surfaces before a key is issued. Mainnet selection records
-              intent; backend policy still controls activation.
+              {t("provisionedApiDescription")}
             </p>
             <form className="mt-5 grid gap-4" onSubmit={provisionApi}>
               <label className="grid gap-2 text-sm font-semibold text-[#33402f]" htmlFor="marketing-name">
-                Marketing name
+                {t("appNameLabel")}
                 <input
                   className="h-10 rounded-md border border-[#cbd4c3] bg-white px-3 text-sm font-normal outline-none focus:border-[#176b46] focus:ring-2 focus:ring-[#dcebdd]"
                   id="marketing-name"
@@ -143,7 +143,7 @@ export function DeveloperConsole() {
                 />
               </label>
               <label className="grid gap-2 text-sm font-semibold text-[#33402f]" htmlFor="app-url">
-                App URL
+                {t("appUrlLabel")}
                 <input
                   className="h-10 rounded-md border border-[#cbd4c3] bg-white px-3 text-sm font-normal outline-none focus:border-[#176b46] focus:ring-2 focus:ring-[#dcebdd]"
                   id="app-url"
@@ -153,39 +153,36 @@ export function DeveloperConsole() {
                 />
               </label>
               <fieldset className="grid gap-2">
-                <legend className="text-sm font-semibold text-[#33402f]">Environment</legend>
+                <legend className="text-sm font-semibold text-[#33402f]">{t("environmentLabel")}</legend>
                 <div className="grid grid-cols-2 rounded-md border border-[#cbd4c3] bg-[#fbfcf8] p-1">
-                  {[
-                    ["testnet", "Testnet"],
-                    ["mainnet", "Mainnet"],
-                  ].map(([value, label]) => (
+                  {(["testnet", "mainnet"] as const).map((value) => (
                     <button
                       className={`h-9 rounded-sm text-sm font-semibold transition ${
                         environment === value ? "bg-[#176b46] text-white" : "text-[#33402f] hover:bg-white"
                       }`}
                       key={value}
-                      onClick={() => setEnvironment(value as DeveloperEnvironment)}
+                      onClick={() => setEnvironment(value)}
                       type="button"
                     >
-                      {label}
+                      {tCommon(value)}
                     </button>
                   ))}
                 </div>
               </fieldset>
-              {metadataError ? <p className="text-sm font-semibold text-[#9b3326]">{metadataError}</p> : null}
+              {metadataError ? <p className="text-sm font-semibold text-[#9b3326]">{t(metadataError)}</p> : null}
               <button
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#176b46] px-4 text-sm font-semibold text-white transition hover:bg-[#12583a]"
                 type="submit"
               >
                 <KeyRound size={16} aria-hidden="true" />
-                Provision API access
+                {t("provisionAccess")}
               </button>
             </form>
 
             {provisionedApp ? (
               <div className="mt-5 grid gap-3 rounded-md border border-[#dfe5d7] bg-[#fbfcf8] p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#586250]">
-                  Registered app
+                  {t("registeredApp")}
                 </p>
                 <div>
                   <p className="text-sm font-semibold text-[#151713]">{provisionedApp.marketingName}</p>
@@ -198,15 +195,15 @@ export function DeveloperConsole() {
                     {provisionedApp.appUrl}
                   </a>
                   <p className="mt-2 text-sm leading-6 text-[#586250]">
-                    {provisionedApp.environment} · {provisionedApp.status === "active" ? "Active for testnet use" : "Mainnet review pending"}
+                    {tCommon(provisionedApp.environment)} · {provisionedApp.status === "active" ? t("activeForTestnet") : t("mainnetReviewPending")}
                   </p>
                 </div>
                 <div className="rounded-md border border-[#d9dfd1] bg-white p-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#586250]">
-                    One-time key reveal
+                    {t("oneTimeKey")}
                   </p>
                   <p className="mt-2 break-words font-mono text-sm text-[#151713]">
-                    {showOneTimeKey && apiKey ? apiKey : "Hidden after initial issuance or rotation"}
+                    {showOneTimeKey && apiKey ? apiKey : t("hiddenKey")}
                   </p>
                 </div>
               </div>
@@ -219,7 +216,7 @@ export function DeveloperConsole() {
                 type="button"
               >
                 <RefreshCw size={16} aria-hidden="true" />
-                Rotate key
+                {t("rotateKey")}
               </button>
               <button
                 className="inline-flex h-10 items-center gap-2 rounded-md border border-[#cbd4c3] bg-white px-4 text-sm font-semibold text-[#2c3429] transition hover:bg-[#f1f4ec] disabled:text-[#8a9383]"
@@ -231,7 +228,7 @@ export function DeveloperConsole() {
                 type="button"
               >
                 <Copy size={16} aria-hidden="true" />
-                Copy key
+                {t("copyKey")}
               </button>
             </div>
           </div>
@@ -239,15 +236,16 @@ export function DeveloperConsole() {
           <div className="rounded-lg border border-[#d9dfd1] bg-white p-5">
             <div className="flex items-center gap-3">
               <UsersRound className="text-[#245c8d]" size={22} aria-hidden="true" />
-              <h2 className="text-xl font-semibold">Developer team</h2>
+              <h2 className="text-xl font-semibold">{t("teamTitle")}</h2>
             </div>
             <p className="mt-3 text-sm leading-6 text-[#586250]">
-              Invite other developers to the same app account.
+              {t("teamDescription")}
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <input
                 className="h-10 min-w-0 flex-1 rounded-md border border-[#cbd4c3] bg-white px-3 text-sm outline-none focus:border-[#176b46] focus:ring-2 focus:ring-[#dcebdd]"
                 onChange={(event) => setEmail(event.target.value)}
+                aria-label={t("developerEmail")}
                 placeholder="developer@example.com"
                 type="email"
                 value={email}
@@ -258,7 +256,7 @@ export function DeveloperConsole() {
                 type="button"
               >
                 <MailPlus size={16} aria-hidden="true" />
-                Invite
+                {t("invite")}
               </button>
             </div>
             <ul className="mt-5 grid gap-2">
@@ -279,7 +277,7 @@ export function DeveloperConsole() {
           <div className="rounded-lg border border-[#d9dfd1] bg-white p-5">
             <div className="flex items-center gap-3">
               <Clock3 className="text-[#6a5c1f]" size={22} aria-hidden="true" />
-              <h2 className="text-xl font-semibold">Recent app history</h2>
+              <h2 className="text-xl font-semibold">{t("recentHistory")}</h2>
             </div>
             <div className="mt-5 grid gap-3">
               {appHistory.map((item) => (
@@ -289,8 +287,8 @@ export function DeveloperConsole() {
                 >
                   <time className="text-sm font-semibold text-[#586250]">{item.time}</time>
                   <div>
-                    <h3 className="text-base font-semibold text-[#151713]">{item.event}</h3>
-                    <p className="mt-1 text-sm leading-6 text-[#586250]">{item.detail}</p>
+                    <h3 className="text-base font-semibold text-[#151713]">{t(item.event)}</h3>
+                    <p className="mt-1 text-sm leading-6 text-[#586250]">{t(item.detail)}</p>
                   </div>
                 </article>
               ))}

@@ -16,6 +16,10 @@ import {
   WalletCards,
 } from "lucide-react";
 import { useState } from "react";
+import type { TranslationKey } from "@/lib/i18n/namespaces";
+import { useTypedTranslation } from "@/lib/i18n/use-typed-translation";
+
+type MarketingKey = TranslationKey<"marketing">;
 
 type TrackId = "sending" | "receiving" | "users";
 
@@ -23,120 +27,117 @@ const tracks: Record<
   TrackId,
   {
     accent: string;
-    audience: string;
-    benefits: Array<{ icon: typeof Code2; title: string; text: string }>;
-    eyebrow: string;
-    features: string[];
-    intro: string;
-    title: string;
+    audience: MarketingKey;
+    benefits: Array<{ icon: typeof Code2; title: MarketingKey; text: MarketingKey }>;
+    eyebrow: MarketingKey;
+    features: MarketingKey[];
+    intro: MarketingKey;
+    title: MarketingKey;
   }
 > = {
   sending: {
     accent: "#176b46",
-    audience: "For PayingDapp devs",
-    eyebrow: "Expand what your app can send",
-    title: "Send to any user by Paytag.",
-    intro:
-      "PayingDapps call MyPayTag with a user-approved Paytag, amount, and supported paths instead of collecting wallet details.",
+    audience: "sendingAudience",
+    eyebrow: "sendingEyebrow",
+    title: "sendingTitle",
+    intro: "sendingIntro",
     benefits: [
       {
         icon: Code2,
-        title: "MVP resolver path",
-        text: "Resolve a Paytag through MyPayTag, then use the selected PayToDapp provider intent.",
+        title: "sendingResolverTitle",
+        text: "sendingResolverText",
       },
       {
         icon: Network,
-        title: "Clear boundaries",
-        text: "Cubid handles identity and consent; MyPayTag handles route preference and provider intent orchestration.",
+        title: "sendingBoundariesTitle",
+        text: "sendingBoundariesText",
       },
       {
         icon: Repeat2,
-        title: "Future optimization",
-        text: "Solver fanout, bridging, and exchanging are execution-adapter extensions, not MVP requirements.",
+        title: "sendingOptimizationTitle",
+        text: "sendingOptimizationText",
       },
       {
         icon: BanknoteArrowDown,
-        title: "Fee control",
-        text: "You set your own fees. If you use our exchange service, MyPayTag takes a percentage of your fees.",
+        title: "sendingFeesTitle",
+        text: "sendingFeesText",
       },
     ],
     features: [
-      "Reach users without storing their wallets",
-      "Play nicely with every PayToDapp in the ecosystem",
-      "Keep control over fees and user experience",
-      "Reduce support caused by wrong-chain and wrong-address sends",
+      "sendingFeatureWallets",
+      "sendingFeatureCompatibility",
+      "sendingFeatureControl",
+      "sendingFeatureSupport",
     ],
   },
   receiving: {
     accent: "#245c8d",
-    audience: "For PayToDapps and wallets",
-    eyebrow: "Turn users into distribution",
-    title: "Let your users market your wallet for you.",
-    intro:
-      "Users share one globally recognized Paytag, and your app creates provider intents only when MyPayTag selects your route.",
+    audience: "receivingAudience",
+    eyebrow: "receivingEyebrow",
+    title: "receivingTitle",
+    intro: "receivingIntro",
     benefits: [
       {
         icon: Gift,
-        title: "Inbound growth",
-        text: "Every Paytag your users share can bring eligible payments back to your app-managed receive experience.",
+        title: "receivingGrowthTitle",
+        text: "receivingGrowthText",
       },
       {
         icon: WalletCards,
-        title: "Less top-up friction",
-        text: "Reduce reliance on on-ramps by letting other apps send value directly to your users.",
+        title: "receivingTopUpTitle",
+        text: "receivingTopUpText",
       },
       {
         icon: PlugZap,
-        title: "Account abstraction",
-        text: "Give users a simpler receive experience without asking every sender to understand your wallet stack.",
+        title: "receivingAbstractionTitle",
+        text: "receivingAbstractionText",
       },
       {
         icon: Landmark,
-        title: "Zero inbound fees",
-        text: "Pay nothing to set up and nothing for inbound transfers. Watch balances grow for your users.",
+        title: "receivingFeesTitle",
+        text: "receivingFeesText",
       },
     ],
     features: [
-      "Register supported routes from inside your wallet flow",
-      "Stay compatible with PayingDapps across the ecosystem",
-      "Own the receive experience and route registration",
-      "Keep users engaged without forcing manual address sharing",
+      "receivingFeatureRegister",
+      "receivingFeatureCompatibility",
+      "receivingFeatureControl",
+      "receivingFeatureEngagement",
     ],
   },
   users: {
     accent: "#6a5c1f",
-    audience: "For users",
-    eyebrow: "A simpler way to get paid",
-    title: "Connect your apps and wallets with one Paytag.",
-    intro:
-      "Set up the tag from your favorite wallet, then tell other apps this is how you want to get paid.",
+    audience: "usersAudience",
+    eyebrow: "usersEyebrow",
+    title: "usersTitle",
+    intro: "usersIntro",
     benefits: [
       {
         icon: Tags,
-        title: "One tag",
-        text: "Use a globally recognized Paytag instead of copying addresses across every app.",
+        title: "usersOneTagTitle",
+        text: "usersOneTagText",
       },
       {
         icon: ShieldCheck,
-        title: "Pre-approved receives",
-        text: "Apps can send any token, but you only receive tokens and routes you have approved.",
+        title: "usersApprovedTitle",
+        text: "usersApprovedText",
       },
       {
         icon: Sparkles,
-        title: "No routing hassle",
-        text: "MyPayTag handles approved route selection, with NEAR 1Click covering MVP swap and bridge execution for the first SmarTrust path.",
+        title: "usersRoutingTitle",
+        text: "usersRoutingText",
       },
       {
         icon: BadgeCheck,
-        title: "Free to receive",
-        text: "You pay nothing to receive funds. Sender apps set their fees and pay the fees.",
+        title: "usersFeesTitle",
+        text: "usersFeesText",
       },
     ],
     features: [
-      "Create identity and consent in Cubid-owned flows",
-      "Share the same tag across apps",
-      "Receive only through routes you approve",
-      "Let optimized routing handle the messy parts",
+      "usersFeatureIdentity",
+      "usersFeatureSharing",
+      "usersFeatureRoutes",
+      "usersFeatureRouting",
     ],
   },
 };
@@ -144,6 +145,7 @@ const tracks: Record<
 const trackOrder: TrackId[] = ["sending", "receiving", "users"];
 
 export function MarketingTracks() {
+  const { t } = useTypedTranslation("marketing");
   const [selectedTrack, setSelectedTrack] = useState<TrackId | null>(null);
   const visibleTracks = selectedTrack ? [selectedTrack] : trackOrder;
 
@@ -152,14 +154,13 @@ export function MarketingTracks() {
       <div className="mx-auto max-w-7xl px-6 py-14 lg:px-8">
         <div className="max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#176b46]">
-            Choose a track
+            {t("tracksEyebrow")}
           </p>
           <h2 className="mt-4 text-4xl font-semibold leading-tight">
-            What role do you play?
+            {t("tracksTitle")}
           </h2>
           <p className="mt-4 text-base leading-7 text-[#586250]">
-            MyPayTag connects three groups. All benefits are visible until
-            you pick the role that matches your product.
+            {t("tracksDescription")}
           </p>
         </div>
 
@@ -183,7 +184,7 @@ export function MarketingTracks() {
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: option.accent }}
                 />
-                <span>{option.audience}</span>
+                <span>{t(option.audience)}</span>
                 <span
                   className={`flex h-5 w-5 items-center justify-center rounded-sm border ${
                     active
@@ -209,13 +210,13 @@ export function MarketingTracks() {
               >
                 <div>
                   <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#586250]">
-                    {track.eyebrow}
+                    {t(track.eyebrow)}
                   </p>
                   <h3 className="mt-4 text-3xl font-semibold leading-tight text-[#121612] sm:text-4xl">
-                    {track.title}
+                    {t(track.title)}
                   </h3>
                   <p className="mt-4 text-base leading-7 text-[#586250]">
-                    {track.intro}
+                    {t(track.intro)}
                   </p>
                   <ul className="mt-8 grid gap-3">
                     {track.features.map((feature) => (
@@ -224,7 +225,7 @@ export function MarketingTracks() {
                           className="mt-2 h-2 w-2 shrink-0 rounded-full"
                           style={{ backgroundColor: track.accent }}
                         />
-                        {feature}
+                        {t(feature)}
                       </li>
                     ))}
                   </ul>
@@ -238,9 +239,9 @@ export function MarketingTracks() {
                       <div className="rounded-md border border-[#d9dfd1] bg-white p-5" key={benefit.title}>
                         <Icon style={{ color: track.accent }} size={22} aria-hidden="true" />
                         <h4 className="mt-4 text-lg font-semibold text-[#121612]">
-                          {benefit.title}
+                          {t(benefit.title)}
                         </h4>
-                        <p className="mt-2 text-sm leading-6 text-[#586250]">{benefit.text}</p>
+                        <p className="mt-2 text-sm leading-6 text-[#586250]">{t(benefit.text)}</p>
                       </div>
                     );
                   })}
