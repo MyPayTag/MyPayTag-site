@@ -40,3 +40,8 @@ constraints documented in docs/engineering/launch-readiness-smoke.md. No hosted
 sign-in/test/deployment, credential changes, database/runtime stack or Cubid work.
 Local commit only; no push/PR/deployment. Await verifiedT37 plus exact candidate,
 approved actor hashes and bounded live admission before any staging invocation.
+
+Documentation clarification: fresh isolated browser has no inherited LastPass
+extension/vault or existing user session. Approved provider availability is a real
+live prerequisite; no profile import/unlock workaround is implemented. This docs-
+only follow-up does not change the tested runner or require repeating the suite.

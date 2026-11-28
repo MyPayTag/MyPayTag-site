@@ -127,7 +127,12 @@ accepted callback was the dev branch alias, not an acceptance of the custom doma
 Staging uses a headed fresh browser and exactly one real attempt, with no route
 mocks or virtual WebAuthn authenticator. The human may need to choose/unlock their
 passkey provider and complete the hardware/device prompt. The test cannot automate
-that consent or manufacture a credential. Failure to return within 120 seconds
+that consent or manufacture a credential. A fresh profile does not inherit the
+user’s LastPass extension, unlocked vault or saved browser session. If the approved
+credential requires an extension unavailable in that test browser, the live case
+is blocked until the operator supplies a separately approved browser/provider
+setup; this runner does not import or unlock the user’s normal profile.
+Failure to return within 120 seconds
 is BLOCKED/nonzero; callback completion/account/portal mismatches are FAIL/nonzero.
 There is no automatic live retry. Obtain separate retry admission after diagnosing
 failure. Synthetic recovery retries occur only inside the local fixture suite.
