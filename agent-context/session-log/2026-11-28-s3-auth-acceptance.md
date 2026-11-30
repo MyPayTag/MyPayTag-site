@@ -54,3 +54,9 @@ Translation stays separate under D16Q5/31; no live sign-in or production release
 This PR adds test scripts/dev dependency/docs, not application auth behavior.
 Validation before push: browser local fixtures, relevant Node/i18n and static
 checks; CI/automatic Codex review/Vercel preview must pass before dev merge.
+
+Delivery validation completed2026-11-29:8/8 synthetic browser cases passed again;
+9/9 existing release/waitlist Node regressions passed; i18n, new-script ESLint,
+typecheck and diff whitespace passed. No hosted sign-in or product mutation.
+Backend planning/evidence is separately reviewed in backendPR48. Translation
+remains gated. Site PR's Vercel build will provide independent build evidence.
