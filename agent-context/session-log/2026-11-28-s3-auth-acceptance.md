@@ -45,3 +45,12 @@ Documentation clarification: fresh isolated browser has no inherited LastPass
 extension/vault or existing user session. Approved provider availability is a real
 live prerequisite; no profile import/unlock workaround is implemented. This docs-
 only follow-up does not change the tested runner or require repeating the suite.
+
+## 2026-11-29 — T1089 delivery to dev
+
+Noak requested publishing local work to dev. Include automated acceptance and
+reviewed historical release-log addendum, preserving its original worktree.
+Translation stays separate under D16Q5/31; no live sign-in or production release.
+This PR adds test scripts/dev dependency/docs, not application auth behavior.
+Validation before push: browser local fixtures, relevant Node/i18n and static
+checks; CI/automatic Codex review/Vercel preview must pass before dev merge.
