@@ -19,7 +19,8 @@
     "lint": "eslint",
     "privacy:route-selection": "node scripts/check-route-selection-privacy.mjs",
     "typecheck": "tsc --noEmit",
-    "test:marketing": "node --test scripts/test-early-access.mjs"
+    "test:marketing": "node --test scripts/test-early-access.mjs",
+    "check:staging-sign-in": "node scripts/check-staging-sign-in.mjs"
   },
   "dependencies": {
     "@cubid/auth": "^0.1.0",
@@ -44,6 +45,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "playwright": "1.60.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
