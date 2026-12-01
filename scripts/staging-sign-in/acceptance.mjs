@@ -4,6 +4,14 @@ import { createHash } from 'node:crypto';
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 export const issuer = 'https://staging-id.cubid.me';
 
+async function assertPreferences(response, paytagRefSha256, prefix) {
+  assert.equal(response.status(), 200, `${prefix}_REJECTED`);
+  const payload = await response.json();
+  assert.equal(payload.schema, 'mypaytag.portal.preferences.v1', `${prefix}_SCHEMA`);
+  assert.ok(Array.isArray(payload.groups) && payload.groups.some((group) =>
+    typeof group?.paytagRef === 'string' && sha256(group.paytagRef) === paytagRefSha256), `${prefix}_ACCOUNT_MISMATCH`);
+}
+
 // Both mocked and live modes exercise these same browser assertions.
 export async function beginSignIn(page, baseUrl) {
   await page.goto(`${baseUrl}/settings`);
@@ -30,15 +38,12 @@ export async function assertLanding(page, config) {
   { timeout: timeoutMs });
   await page.goto(`${baseUrl}/settings`);
   const response = await responsePromise;
-  assert.equal(response.status(), 200, 'PORTAL_REJECTED');
-  const payload = await response.json();
-  assert.equal(payload.schema, 'mypaytag.portal.preferences.v1', 'PORTAL_SCHEMA');
-  assert.ok(payload.groups?.some((group) => sha256(group.paytagRef) === paytagRefSha256), 'PORTAL_ACCOUNT_MISMATCH');
+  await assertPreferences(response, paytagRefSha256, 'PORTAL');
   await page.getByRole('heading', { name: 'Prioritize where payments land', exact: true }).waitFor();
   // A second independent page load must use the same account, not callback copy alone.
-  const reloadResponse = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/portal/preferences' && r.request().method() === 'GET');
+  const reloadResponse = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/portal/preferences' && r.request().method() === 'GET', { timeout: timeoutMs });
   await page.reload();
-  assert.equal((await reloadResponse).status(), 200, 'RELOAD_REJECTED');
+  await assertPreferences(await reloadResponse, paytagRefSha256, 'RELOAD_PORTAL');
   const retained = await page.evaluate(async (expected) => {
     const session = JSON.parse(localStorage.getItem('cubid.auth.session') || 'null');
     if (!session?.subject || !session.accessToken) return false;

@@ -13,7 +13,7 @@ export async function installFixtures(context, baseUrl, initialScenario) {
   let scenario = initialScenario;
   let nonce;
   let previousState;
-  const counters = { launches: 0, tokenRequests: 0, blockedRequests: 0 };
+  const counters = { launches: 0, tokenRequests: 0, blockedRequests: 0, preferencesRequests: 0 };
   const json = (route, payload, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(payload) });
   await context.route('**/*', async (route) => {
     const request = route.request();
@@ -62,7 +62,13 @@ export async function installFixtures(context, baseUrl, initialScenario) {
     }
     if (url.pathname === '/api/portal/preferences') {
       if (request.headers().authorization !== 'Bearer synthetic-access-token') return json(route, { status: 'authorization_required' }, 401);
-      return json(route, { schema: 'mypaytag.portal.preferences.v1', user: {}, groups: [{ paytagRef: scenario === 'wrong-portal-account' ? 'synthetic-foreign-paytag' : fixturePaytag, chain: 'base', network: 'testnet', asset: 'TEST', routes: [] }] });
+      const reloaded = ++counters.preferencesRequests >= 2;
+      const foreign = scenario === 'wrong-portal-account' || (reloaded && scenario === 'wrong-reload-account');
+      return json(route, {
+        schema: reloaded && scenario === 'wrong-reload-schema' ? 'synthetic-invalid-schema' : 'mypaytag.portal.preferences.v1',
+        user: {},
+        groups: reloaded && scenario === 'empty-reload-groups' ? [] : [{ paytagRef: foreign ? 'synthetic-foreign-paytag' : fixturePaytag, chain: 'base', network: 'testnet', asset: 'TEST', routes: [] }],
+      });
     }
     if (url.pathname.startsWith('/api/')) return route.abort();
     return route.continue();
