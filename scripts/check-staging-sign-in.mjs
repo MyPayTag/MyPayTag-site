@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assertLanding, assertSignedOutRecovery, assertSuccessfulSignOut, beginSignIn } from './staging-sign-in/acceptance.mjs';
-import { validateDevPilotConfig } from './staging-sign-in/dev-pilot-config.mjs';
+import { validateApprovedStagingConfig, validateDevPilotConfig } from './staging-sign-in/dev-pilot-config.mjs';
 import { preflightDevPilot } from './staging-sign-in/dev-pilot-preflight.mjs';
 import { runDevPilot } from './staging-sign-in/dev-pilot.mjs';
 import { fixtureConfig, installFixtures } from './staging-sign-in/fixtures.mjs';
@@ -49,21 +49,18 @@ try {
     }
     assert.ok(ready, 'LOCAL_SERVER_NOT_READY');
   } else if (staging) {
-    config = JSON.parse(await readFile(args[2], 'utf8'));
-    assert.ok(['https://dev.mypaytag.com', 'https://my-pay-tag-site-git-dev-cubid-team.vercel.app'].includes(config.baseUrl), 'DEDICATED_STAGING_ONLY');
-    for (const key of ['subjectSha256', 'paytagRefSha256']) assert.match(config[key], /^[a-f0-9]{64}$/);
+    config = validateApprovedStagingConfig(JSON.parse(await readFile(args[2], 'utf8')));
     // One real attempt only. A timeout/failure ends this run; no automatic retry.
-    config.timeoutMs = 120000;
   } else {
     config = validateDevPilotConfig(JSON.parse(await readFile(args[2], 'utf8')));
   }
   phase = 'browser-launch';
   browser = await chromium.launch({ headless: local, channel: process.env.MYPAYTAG_BROWSER_CHANNEL || undefined });
   if (devPilot) {
+    pilotStartedAt = new Date().toISOString();
     phase = 'dev-pilot-preflight';
     const { previewCookie } = await preflightDevPilot(config);
     phase = 'dev-pilot-browser';
-    pilotStartedAt = new Date().toISOString();
     const assertions = await runDevPilot(browser, config, previewCookie);
     pilotEndedAt = new Date().toISOString();
     results.push({ case: 'software-web-authn-dev-pilot', verdict: 'PASS', assertions });

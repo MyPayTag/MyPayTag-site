@@ -1,8 +1,8 @@
 # Issue #10 — federated login logout repair and dev-pilot acceptance
 
-Date: 2026-12-01  
-Ledger: T1184, active sprint S3  
-Branch: `codex/federated-login-dev-20261201`  
+Date: 2026-12-01
+Ledger: T1184, active sprint S3
+Branch: `codex/federated-login-dev-20261201`
 Base: `2fb56f036719d43e0a1eb964f8257b292eb4fadf`
 
 Noak authorized the bounded dev implementation and local validation. Cubid's
@@ -68,3 +68,39 @@ was performed by this implementation session. A live software pilot still needs
 the orchestrator's exact Ready Preview/config readback and a fresh coordinated
 window. It cannot prove physical LastPass/device behavior, verified contact,
 owned-Paytag receive-order persistence, history/audit, payments or production.
+
+## Frozen d5221dd validation repair
+
+Risque and Axe failed the frozen initial commit on qualification-tooling findings;
+the confirmed product logout fix and all 15 local browser cases were retained.
+The repair addresses the complete packet from issue #10 comment 7302997229:
+
+- R10-01: historical physical configs still contain only origin plus independently
+  supplied subject/Paytag digests. They no longer inherit a synthetic client ID;
+  local and software modes continue to enforce their explicit clients.
+- R10-02: the resolver contract now accepts only the credential-free HTTPS origin
+  `https://jfokrkxtjbyxhjdtqaku.supabase.co`, with no suffix, port, path, query or
+  fragment. Negative guard cases cover those variants.
+- R10-03: accepted window timestamps normalize to UTC. The window is rechecked
+  before every hosted CLI stage and both authorization phases. A deadline races
+  the browser workflow, closes its context and produces a redacted timeout
+  non-pass on expiry. Deterministic tests cover pre-cookie expiry and closure.
+- R10-04: deployment `env` and `build.env` are correctly treated as name arrays;
+  no value or complete environment pull occurs. Exact Ready deployment identity,
+  SHA and retained grant remain pre-cookie checks. After the existing host-only
+  cookie is acquired, a same-host no-redirect request checks the new no-store
+  `/api/dev/auth-contract`. That endpoint is 404 outside the exact `dev` Preview
+  and returns only schema, deployed SHA and the exact-resolver-match boolean.
+  Ordinary `/authorize` interception proves issuer/client/callback/S256 before
+  any passkey action.
+- A10-01: removed the session-log Markdown trailing whitespace and checked the
+  complete base-to-replacement diff.
+
+Repair validation: pure guard suite 10/10 passed; complete local browser suite
+15/15 passed with both hosted-proof flags false; typecheck and targeted ESLint
+passed; production/preview indexing checks passed (19 public canonicals, seven
+private exclusions, production 404/sitemap/robots, preview global noindex/empty
+sitemap). The Node module-type warning is pre-existing test-runner noise. No full
+build was repeated because the orchestrator assigned the broader build to Ender.
+No hosted request, provider request, environment pull, grant change, deployment,
+push or GitHub mutation was performed.

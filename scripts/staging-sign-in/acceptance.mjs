@@ -27,7 +27,7 @@ export async function beginSignIn(page, baseUrl) {
 export async function assertLanding(page, config) {
   const {
     baseUrl,
-    clientId = 'synthetic-client',
+    clientId,
     portalExpectation = 'owned',
     subjectSha256,
     paytagRefSha256,
@@ -42,7 +42,7 @@ export async function assertLanding(page, config) {
   const accountMatches = await page.evaluate(async ({ expected, expectedClient, expectedIssuer }) => {
     const session = JSON.parse(localStorage.getItem('cubid.auth.session') || 'null');
     if (!session?.accessToken || !session.subject || session.issuer !== expectedIssuer ||
-        session.clientId !== expectedClient) return false;
+        (expectedClient !== undefined && session.clientId !== expectedClient)) return false;
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(session.subject));
     return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('') === expected;
   }, { expected: subjectSha256, expectedClient: clientId, expectedIssuer: issuer });

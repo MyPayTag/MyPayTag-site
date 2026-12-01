@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict';
 
 import { assertLanding, assertSuccessfulSignOut, beginSignIn, sha256 } from './acceptance.mjs';
-import { devPilotContract } from './dev-pilot-config.mjs';
+import { createDevPilotDeadline, devPilotContract } from './dev-pilot-config.mjs';
+
+async function verifyDeployedContract(context, config) {
+  const endpoint = `${config.baseUrl}/api/dev/auth-contract`;
+  const response = await context.request.get(endpoint, { maxRedirects: 0 });
+  assert.equal(response.url(), endpoint, 'PILOT_CONTRACT_REDIRECTED');
+  assert.equal(response.status(), 200, 'PILOT_CONTRACT_REJECTED');
+  assert.match(response.headers()['cache-control'] ?? '', /no-store/, 'PILOT_CONTRACT_CACHEABLE');
+  assert.deepEqual(await response.json(), {
+    schema: 'mypaytag.dev-auth-contract.v1',
+    gitSha: config.gitSha,
+    resolverMatches: true,
+  }, 'PILOT_CONTRACT_MISMATCH');
+}
 
 async function consentIfShown(page, callback) {
   await page.waitForURL((url) =>
@@ -43,7 +56,7 @@ async function useExistingPasskey(page) {
   await page.getByRole('button', { name: 'Open browser options', exact: true }).click();
 }
 
-async function completeAuthorization(page, config, authenticate) {
+async function completeAuthorization(page, config, authenticate, deadline) {
   const exchange = page.waitForResponse((response) =>
     new URL(response.url()).pathname === '/api/cubid/oidc/token' &&
       response.request().method() === 'POST');
@@ -51,8 +64,10 @@ async function completeAuthorization(page, config, authenticate) {
     new URL(response.url()).pathname === '/api/cubid/oidc/userinfo' && response.ok());
   exchange.catch(() => {});
   userinfo.catch(() => {});
+  deadline.assertActive();
   await authenticate(page);
   await consentIfShown(page, config.callback);
+  deadline.assertActive();
   assert.ok((await exchange).ok(), 'PILOT_CODE_EXCHANGE_REJECTED');
   const { sub } = await (await userinfo).json();
   assert.ok(typeof sub === 'string' && sub.length > 0, 'PILOT_USERINFO_SUBJECT_MISSING');
@@ -61,6 +76,7 @@ async function completeAuthorization(page, config, authenticate) {
     portalExpectation: 'empty',
     subjectSha256: sha256(sub),
   });
+  deadline.assertActive();
   return sub;
 }
 
@@ -71,8 +87,12 @@ export async function runDevPilot(browser, config, previewCookie) {
   const cdp = await context.newCDPSession(page);
   let authorizeBindingVerified = false;
   let logoutBindingVerified = false;
-  try {
+  const deadline = createDevPilotDeadline(config, { onExpire: () => context.close() });
+  async function run() {
+    deadline.assertActive();
     await context.addCookies([previewCookie]);
+    await verifyDeployedContract(context, config);
+    deadline.assertActive();
     await page.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       const allowed = [config.baseUrl, config.issuer, config.loginOrigin].includes(url.origin);
@@ -106,28 +126,39 @@ export async function runDevPilot(browser, config, previewCookie) {
       automaticPresenceSimulation: true,
     } });
 
+    deadline.assertActive();
     await startHostedAuthorization(page, config);
-    const firstSubject = await completeAuthorization(page, config, createPasskey);
+    assert.ok(authorizeBindingVerified, 'PILOT_AUTHORIZE_NOT_OBSERVED');
+    const firstSubject = await completeAuthorization(page, config, createPasskey, deadline);
     await assertSuccessfulSignOut(page, config, { providerLogoutAdvertised: true });
+    deadline.assertActive();
     await context.clearCookies();
     await context.addCookies([previewCookie]);
+    authorizeBindingVerified = false;
     await startHostedAuthorization(page, config);
-    const secondSubject = await completeAuthorization(page, config, useExistingPasskey);
+    assert.ok(authorizeBindingVerified, 'PILOT_REPEAT_AUTHORIZE_NOT_OBSERVED');
+    deadline.assertActive();
+    const secondSubject = await completeAuthorization(page, config, useExistingPasskey, deadline);
     await assertSuccessfulSignOut(page, config, { providerLogoutAdvertised: true });
+    deadline.assertActive();
     assert.equal(secondSubject, firstSubject, 'PILOT_REPEAT_ACCOUNT_MISMATCH');
-    assert.ok(authorizeBindingVerified, 'PILOT_AUTHORIZE_NOT_OBSERVED');
     assert.ok(logoutBindingVerified, 'PILOT_LOGOUT_NOT_OBSERVED');
     return {
       anonymousGuardVerified: true,
       appSessionVerified: true,
       callbackUiVerified: true,
+      deployedContractVerified: true,
       emptyPortalReloadVerified: true,
       explicitConsentWithoutEmailVerified: true,
       logoutVerified: true,
       repeatAccountVerified: true,
       softwareWebAuthn: true,
     };
+  }
+  try {
+    return await Promise.race([run(), deadline.promise]);
   } finally {
+    deadline.cancel();
     await context.close();
   }
 }

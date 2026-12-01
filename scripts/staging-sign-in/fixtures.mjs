@@ -4,7 +4,11 @@ import { issuer, sha256 } from './acceptance.mjs';
 
 export const fixtureSubject = 'synthetic-approved-account-A';
 export const fixturePaytag = 'synthetic-owned-paytag-A';
-export const fixtureConfig = { subjectSha256: sha256(fixtureSubject), paytagRefSha256: sha256(fixturePaytag) };
+export const fixtureConfig = {
+  clientId: 'synthetic-client',
+  subjectSha256: sha256(fixtureSubject),
+  paytagRefSha256: sha256(fixturePaytag),
+};
 
 // Ephemeral RSA material never leaves memory. The real SDK verifies this synthetic JWT.
 export async function installFixtures(context, baseUrl, initialScenario) {

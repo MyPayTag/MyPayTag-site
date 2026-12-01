@@ -134,6 +134,9 @@ cookies or service-role keys belong in that file. An approved account must
 already own the controlled Paytag, or ownership cannot pass. The configured
 public redirect must match the chosen origin's `/auth/callback`; the historical
 accepted callback was the dev branch alias, not an acceptance of the custom domain.
+The historical config intentionally has no client-ID field. Its issuer, subject
+and Paytag checks remain unchanged; explicit client-ID checks belong to synthetic
+local and the separate software pilot modes.
 
 Staging uses a headed fresh browser and exactly one real attempt, with no route
 mocks or virtual WebAuthn authenticator. The human may need to choose/unlock their
@@ -181,7 +184,7 @@ minutes:
   "clientId": "cubid_9aa1099b85fb69f4c58e18794b2a9a7eff1208d0dab1b1a5",
   "issuer": "https://staging-id.cubid.me",
   "loginOrigin": "https://staging-login.cubid.me",
-  "resolverProjectRef": "jfokrkxtjbyxhjdtqaku",
+  "resolverBaseUrl": "https://jfokrkxtjbyxhjdtqaku.supabase.co",
   "vercelProjectId": "prj_EKfyMXIjcgQNUJqAfLLHy5tgSgfn",
   "deploymentId": "dpl_REPLACE_WITH_READY_PREVIEW",
   "gitSha": "REPLACE_WITH_EXACT_40_CHARACTER_SHA",
@@ -191,18 +194,29 @@ minutes:
     "clientId": "cubid_9aa1099b85fb69f4c58e18794b2a9a7eff1208d0dab1b1a5",
     "issuer": "https://staging-id.cubid.me",
     "redirectUri": "https://my-pay-tag-site-git-dev-cubid-team.vercel.app/auth/callback",
-    "resolverProjectRef": "jfokrkxtjbyxhjdtqaku"
+    "resolverBaseUrl": "https://jfokrkxtjbyxhjdtqaku.supabase.co"
   }
 }
 ```
 
 Before asking the official Vercel CLI for a cookie, the runner reads back the
-exact alias deployment/project/SHA/Ready state and issuer, client, callback and
-dedicated resolver bindings. It also requires an already-existing project
-automation-bypass grant. It stops if the CLI reports grant generation. The only
-accepted cookie is a host-only Secure HttpOnly `_vercel_jwt`, held in the isolated
-browser context and never sent to Cubid or written to the report. The runner does
-not change Preview protection or provider configuration.
+exact alias deployment/project/SHA/Ready state and requires an already-existing
+project automation-bypass grant. It does not infer values from Vercel's deployment
+`env`/`build.env` name arrays and never pulls the complete deployment environment.
+It stops if the CLI reports grant generation. The only accepted cookie is a
+host-only Secure HttpOnly `_vercel_jwt`, held in the isolated browser context and
+never sent to Cubid or written to the report. The runner does not change Preview
+protection or provider configuration.
+
+After cookie acquisition but before signup, the isolated context requests the
+same exact host's no-store `/api/dev/auth-contract` with redirects disabled. That
+endpoint returns 404 unless the deployed runtime is a `dev` Preview with a valid
+deployed Git SHA. Its only success payload is a fixed schema, that SHA and a
+boolean comparing the actual resolver setting with the exact credential-free
+`https://jfokrkxtjbyxhjdtqaku.supabase.co` origin; no environment value, account
+data or action is exposed. The runner requires the configured SHA and `true`.
+The first ordinary `/authorize` request separately proves the compiled issuer,
+client, callback and PKCE S256 before any passkey interaction.
 
 The headed Chrome run creates one ordinary non-admin identity through the hosted
 staging UI using an in-memory virtual WebAuthn authenticator. It explicitly
@@ -212,6 +226,10 @@ preferences initially and after reload, clicks the actual UI sign-out, verifies
 anonymous 401, and performs a second authorization to the same in-memory identity.
 It repeats sign-out after the second login. Credential material, cookies, raw
 subjects, tokens, callback queries, DOM, bodies and errors are never exported.
+The UTC window is normalized in diagnostics, rechecked before each hosted CLI
+operation and each authorization phase, and enforced by a deadline that closes
+the isolated context. Expiry is a redacted non-pass, never permission to finish
+outside the coordinated window.
 
 The fixed report labels `approved-dev-pilot-software-web-authn`, records the exact
 deployment/SHA, authorized and actual UTC intervals, and only whitelisted boolean
