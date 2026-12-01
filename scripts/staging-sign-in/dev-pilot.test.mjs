@@ -82,7 +82,22 @@ test('preserves the historical physical config without inventing a client ID', (
     paytagRefSha256: 'b'.repeat(64),
   });
   assert.equal(config.clientId, undefined);
+  assert.equal(config.portalExpectation, 'owned');
   assert.equal(config.timeoutMs, 120_000);
+});
+
+test('physical mode permits only an owned portal expectation and forces it closed', () => {
+  const base = {
+    baseUrl: devPilotContract.baseUrl,
+    subjectSha256: 'a'.repeat(64),
+    paytagRefSha256: 'b'.repeat(64),
+  };
+  assert.equal(validateApprovedStagingConfig({ ...base, portalExpectation: 'owned' }).portalExpectation,
+    'owned');
+  for (const portalExpectation of ['empty', 'unknown']) {
+    assert.throws(() => validateApprovedStagingConfig({ ...base, portalExpectation }),
+      /STAGING_PORTAL_EXPECTATION/);
+  }
 });
 
 test('accepts only the exact credential-free resolver origin', () => {

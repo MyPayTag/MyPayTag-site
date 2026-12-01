@@ -53,7 +53,9 @@ export function validateApprovedStagingConfig(input) {
   for (const key of ['subjectSha256', 'paytagRefSha256']) assert.match(input[key], /^[a-f0-9]{64}$/);
   if (input.clientId !== undefined) assert.ok(typeof input.clientId === 'string' && input.clientId.length > 0,
     'STAGING_CLIENT_ID');
-  return { ...input, timeoutMs: 120_000 };
+  assert.ok(input.portalExpectation === undefined || input.portalExpectation === 'owned',
+    'STAGING_PORTAL_EXPECTATION');
+  return { ...input, timeoutMs: 120_000, portalExpectation: 'owned' };
 }
 
 export function validateDevPilotConfig(input, nowMs = Date.now()) {

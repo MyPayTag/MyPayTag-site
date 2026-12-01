@@ -117,3 +117,13 @@ table. Pinned only the auth-regression job to `ubuntu-24.04`; translation and
 indexing jobs, dependencies, product source and test commands are unchanged.
 The parent owns push and CI recheck; no local browser-suite repeat was needed for
 this runner-only repair.
+
+## PR #29 review repair
+
+Codex review finding 4750372981 identified that the physical-mode validator's
+input spread could retain `portalExpectation: "empty"`, weakening the historical
+owned-Paytag requirement while still allowing the physical hosted-proof field.
+The validator now rejects every expectation except omitted/`owned` and writes
+`portalExpectation: "owned"` after the input spread. Guard tests cover legacy
+omission, explicit owned success, and empty/unknown rejection. Software-pilot and
+local fresh-empty paths remain separate and unchanged.
