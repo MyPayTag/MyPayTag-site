@@ -149,3 +149,25 @@ passed on 2026-11-25 against the pinned backend product files. They were not rer
 for this preparation and do not prove live authentication or hosted persistence.
 Current delivery and Cubid gates must be rechecked before any live invocation;
 T23 remains blocked on verified T37 (via T8/T7/T835, currently D84).
+
+## Canonical host and indexing
+
+Public pages declare their own canonical under `https://mypaytag.com`; the root
+layout only establishes metadataBase and does not give every page the homepage
+canonical. Public sitemap.xml contains marketing/docs and known blog articles,
+never history, settings, auth callbacks, actions or account-entry/developer screens.
+Scalar `/reference` declares its canonical using an HTTP Link header.
+Private routes retain noindex/noarchive headers (and page metadata where available).
+Robots allows crawling so Google can see these exclusions; auth gates remain the
+access boundary. Vercel previews have global noindex and no sitemap discovery.
+
+Run `pnpm check:indexing` for rendered local checks in production/preview modes:
+public self-canonicals with tracking-query removal, private exclusions, unknown
+article404 without a misleading canonical, sitemap contents and robots behavior.
+This uses loopback Next servers without hosted auth/backend credentials.
+
+Production must be rebuilt from the reviewed main release with VERCEL_ENV=production;
+do not promote the noindex preview build artifact directly to production. Existing
+www→apex redirects are retained. After deployment check production canonicals and
+private exclusions before asking Google to recrawl. Search Console may retain old
+canonical selections until its next crawl; correct output is not an indexing guarantee.

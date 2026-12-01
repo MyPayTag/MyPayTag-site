@@ -7,6 +7,8 @@ import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { SiteHeader } from "@/components/navigation/site-header";
 import { detectLocaleFromRequestHeaders } from "@/lib/i18n/detection";
 
+import { canonicalOrigin } from "@/lib/indexing.mjs";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,6 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(canonicalOrigin),
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
   title: "MyPayTag",
   description:
     "A Paytag layer for crypto apps, PayingDapps, PayToDapps, wallets, and users.",

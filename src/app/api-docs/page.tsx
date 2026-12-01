@@ -217,6 +217,7 @@ function CodeBlock({ code }: { code: string }) {
 }
 
 export const metadata = {
+  alternates: { canonical: "/api-docs" },
   title: "API Documentation",
   description: "Public MyPayTag API documentation for PayingDapps and PayToDapps.",
 };
