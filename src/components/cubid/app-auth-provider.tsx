@@ -22,7 +22,9 @@ export function AppAuthProvider({ children }: { children: ReactNode }) {
       clientId={cubidPublicConfig.clientId}
       issuer={cubidPublicConfig.issuer}
       postLogoutRedirectUri={
-        typeof window === "undefined" ? undefined : window.location.origin
+        typeof window === "undefined"
+          ? undefined
+          : new URL("/", window.location.origin).href
       }
       redirectUri={cubidPublicConfig.redirectUri}
       scope={["openid", "profile", "email"]}

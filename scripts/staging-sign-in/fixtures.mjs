@@ -13,7 +13,7 @@ export async function installFixtures(context, baseUrl, initialScenario) {
   let scenario = initialScenario;
   let nonce;
   let previousState;
-  const counters = { launches: 0, tokenRequests: 0, blockedRequests: 0, preferencesRequests: 0 };
+  const counters = { launches: 0, logoutRequests: 0, tokenRequests: 0, blockedRequests: 0, preferencesRequests: 0 };
   const json = (route, payload, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(payload) });
   await context.route('**/*', async (route) => {
     const request = route.request();
@@ -37,6 +37,12 @@ export async function installFixtures(context, baseUrl, initialScenario) {
       callback.searchParams.set('state', scenario === 'wrong-state' ? 'synthetic-wrong-state' : state);
       return route.fulfill({ status: 302, headers: { location: callback.href }, body: '' });
     }
+    if (url.origin === issuer && url.pathname === '/logout') {
+      counters.logoutRequests++;
+      assert.equal(url.searchParams.get('client_id'), 'synthetic-client', 'LOGOUT_CLIENT_ID');
+      assert.equal(url.searchParams.get('post_logout_redirect_uri'), `${baseUrl}/`, 'LOGOUT_REDIRECT_URI');
+      return route.fulfill({ status: 302, headers: { location: `${baseUrl}/` }, body: '' });
+    }
     if (url.origin !== baseUrl) {
       counters.blockedRequests++;
       return route.abort('blockedbyclient');
@@ -45,7 +51,17 @@ export async function installFixtures(context, baseUrl, initialScenario) {
       switch (url.pathname.split('/').at(-1)) {
         case 'discovery':
           if (scenario === 'launch-failure') return json(route, { error: 'synthetic_unavailable' }, 503);
-          return json(route, { issuer, authorization_endpoint: `${issuer}/authorize`, token_endpoint: `${issuer}/token`, userinfo_endpoint: `${issuer}/userinfo`, jwks_uri: `${issuer}/jwks`, response_types_supported: ['code'], subject_types_supported: ['public'], id_token_signing_alg_values_supported: ['RS256'] });
+          return json(route, {
+            issuer,
+            authorization_endpoint: `${issuer}/authorize`,
+            token_endpoint: `${issuer}/token`,
+            userinfo_endpoint: `${issuer}/userinfo`,
+            jwks_uri: `${issuer}/jwks`,
+            ...(scenario === 'logout-no-endpoint' ? {} : { end_session_endpoint: `${issuer}/logout` }),
+            response_types_supported: ['code'],
+            subject_types_supported: ['public'],
+            id_token_signing_alg_values_supported: ['RS256'],
+          });
         case 'token': {
           counters.tokenRequests++;
           if (scenario === 'token-failure') return json(route, { error: 'invalid_grant' }, 400);
@@ -61,13 +77,18 @@ export async function installFixtures(context, baseUrl, initialScenario) {
       }
     }
     if (url.pathname === '/api/portal/preferences') {
-      if (request.headers().authorization !== 'Bearer synthetic-access-token') return json(route, { status: 'authorization_required' }, 401);
+      // Anonymous requests exercise the real Next route guard rather than a fixture-made 401.
+      if (request.headers().authorization !== 'Bearer synthetic-access-token') return route.continue();
       const reloaded = ++counters.preferencesRequests >= 2;
       const foreign = scenario === 'wrong-portal-account' || (reloaded && scenario === 'wrong-reload-account');
+      const emptyInitially = scenario === 'fresh-empty-success' || scenario === 'empty-to-nonempty';
+      const groups = emptyInitially && !(reloaded && scenario === 'empty-to-nonempty')
+        ? []
+        : [{ paytagRef: foreign || scenario === 'empty-to-nonempty' ? 'synthetic-foreign-paytag' : fixturePaytag, chain: 'base', network: 'testnet', asset: 'TEST', routes: [] }];
       return json(route, {
         schema: reloaded && scenario === 'wrong-reload-schema' ? 'synthetic-invalid-schema' : 'mypaytag.portal.preferences.v1',
         user: {},
-        groups: reloaded && scenario === 'empty-reload-groups' ? [] : [{ paytagRef: foreign ? 'synthetic-foreign-paytag' : fixturePaytag, chain: 'base', network: 'testnet', asset: 'TEST', routes: [] }],
+        groups: reloaded && scenario === 'empty-reload-groups' ? [] : groups,
       });
     }
     if (url.pathname.startsWith('/api/')) return route.abort();

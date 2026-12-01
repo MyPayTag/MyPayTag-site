@@ -21,6 +21,7 @@
     "typecheck": "tsc --noEmit",
     "test:marketing": "node --test scripts/test-early-access.mjs",
     "check:staging-sign-in": "node scripts/check-staging-sign-in.mjs",
+    "check:staging-sign-in:unit": "node --test scripts/staging-sign-in/dev-pilot.test.mjs",
     "check:indexing": "node scripts/check-indexing.mjs"
   },
   "dependencies": {

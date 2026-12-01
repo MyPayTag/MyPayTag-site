@@ -104,12 +104,19 @@ must detect the wrong subject/portal owner, and reject a reload that returns a
 foreign Paytag, empty groups, or an invalid schema even when its HTTP status is
 200 and the local session still matches. Both settings responses must carry the
 expected preferences schema and independently supplied owned-Paytag digest.
-The eleven local cases also reject invalid state without token
+The local cases also reject invalid state without token
 exchange, remain anonymous after denial/token/discovery failure or bounded
 provider timeout, then recover through a fresh sign-in transaction. The shortened
 synthetic timeout tests the runner's recovery path, not LastPass or real provider
-timeout behavior. This slice does not reorder routes, prove database durability,
-read audits, sign out a real session or satisfy the rest of #31/#35.
+timeout behavior. The original eleven cases remain unchanged. Four additional
+regressions require an explicitly empty fresh account to have exactly zero groups
+on both initial load and reload, reject a later nonempty group, and exercise the
+real SDK sign-out control both with and without a discovered logout endpoint.
+Endpoint logout must contain the public client ID and the exact canonical root
+ending in `/`. Both variants clear the app session, survive reload, reach the real
+local Next preferences guard without a bearer token and receive 401, then sign in
+again through a fresh transaction. This slice does not reorder routes, prove
+database durability, read audits or satisfy the rest of #31/#35.
 
 A future staged run requires explicit admission and Cubid's verified safe-to-retry
 signal. It is **not authorized by this preparation**. Its invocation is:
@@ -147,6 +154,78 @@ whitelisted error category. It intentionally omits raw exceptions, URLs/query
 strings, DOM, screenshots, traces, network bodies/headers, storage and account
 identifiers. `hostedSignInProven` stays false for every local result. A successful
 future staged result proves this sign-in slice only, not all S3 acceptance.
+
+### Separate temporary-stage software pilot
+
+Noak separately authorized a dev-only software-WebAuthn pilot against the
+temporary Cubid staging issuer. This is a distinct mode; it never changes or
+satisfies the historical physical-account gate above:
+
+```sh
+MYPAYTAG_PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs \
+MYPAYTAG_BROWSER_CHANNEL=chrome \
+pnpm check:staging-sign-in --approved-dev-pilot --config /private/dev-pilot.json
+```
+
+The private config is non-secret but operationally short-lived. It must use this
+exact schema and contract, substituting only a current Ready Preview deployment,
+its 40-character Git SHA, and a pre-coordinated UTC window no longer than 15
+minutes:
+
+```json
+{
+  "schema": "mypaytag.dev-pilot.v1",
+  "ownerConfirmedDevBackend": true,
+  "baseUrl": "https://my-pay-tag-site-git-dev-cubid-team.vercel.app",
+  "callback": "https://my-pay-tag-site-git-dev-cubid-team.vercel.app/auth/callback",
+  "clientId": "cubid_9aa1099b85fb69f4c58e18794b2a9a7eff1208d0dab1b1a5",
+  "issuer": "https://staging-id.cubid.me",
+  "loginOrigin": "https://staging-login.cubid.me",
+  "resolverProjectRef": "jfokrkxtjbyxhjdtqaku",
+  "vercelProjectId": "prj_EKfyMXIjcgQNUJqAfLLHy5tgSgfn",
+  "deploymentId": "dpl_REPLACE_WITH_READY_PREVIEW",
+  "gitSha": "REPLACE_WITH_EXACT_40_CHARACTER_SHA",
+  "windowStartUtc": "2026-12-01T06:30:00.000Z",
+  "windowEndUtc": "2026-12-01T06:45:00.000Z",
+  "publicBindings": {
+    "clientId": "cubid_9aa1099b85fb69f4c58e18794b2a9a7eff1208d0dab1b1a5",
+    "issuer": "https://staging-id.cubid.me",
+    "redirectUri": "https://my-pay-tag-site-git-dev-cubid-team.vercel.app/auth/callback",
+    "resolverProjectRef": "jfokrkxtjbyxhjdtqaku"
+  }
+}
+```
+
+Before asking the official Vercel CLI for a cookie, the runner reads back the
+exact alias deployment/project/SHA/Ready state and issuer, client, callback and
+dedicated resolver bindings. It also requires an already-existing project
+automation-bypass grant. It stops if the CLI reports grant generation. The only
+accepted cookie is a host-only Secure HttpOnly `_vercel_jwt`, held in the isolated
+browser context and never sent to Cubid or written to the report. The runner does
+not change Preview protection or provider configuration.
+
+The headed Chrome run creates one ordinary non-admin identity through the hosted
+staging UI using an in-memory virtual WebAuthn authenticator. It explicitly
+deselects verified-email sharing, completes consent and the actual callback UI,
+checks the code exchange/UserInfo-backed app session, requires exactly empty
+preferences initially and after reload, clicks the actual UI sign-out, verifies
+anonymous 401, and performs a second authorization to the same in-memory identity.
+It repeats sign-out after the second login. Credential material, cookies, raw
+subjects, tokens, callback queries, DOM, bodies and errors are never exported.
+
+The fixed report labels `approved-dev-pilot-software-web-authn`, records the exact
+deployment/SHA, authorized and actual UTC intervals, and only whitelisted boolean
+assertions. `softwareStagingPilotProven` can become true in this mode;
+`hostedSignInProven` remains false because that field is reserved for the older
+approved physical-account run. This software result cannot establish verified
+email/contact, an independently pre-approved operator identity, physical
+LastPass/device behavior, owned-Paytag receive-order persistence, production,
+history/audit or payment acceptance. Only the orchestrator may run this hosted
+mode inside the coordinated window.
+
+CI runs the pure pilot contract/preflight tests with stubbed process calls, then
+the complete local browser suite after a frozen install and pinned Chromium
+setup. CI never invokes either hosted mode and receives no hosted credentials.
 
 Retained supporting evidence: 18 mocked backend preferences/history/scope tests
 passed on 2026-11-25 against the pinned backend product files. They were not rerun

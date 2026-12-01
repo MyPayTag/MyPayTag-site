@@ -8,7 +8,10 @@ import {
 import { CheckCircle2, LoaderCircle, LogIn } from "lucide-react";
 import { useState } from "react";
 
-import { missingCubidPublicConfig } from "@/lib/cubid/public-config";
+import {
+  cubidPublicConfig,
+  missingCubidPublicConfig,
+} from "@/lib/cubid/public-config";
 import { useTypedTranslation } from "@/lib/i18n/use-typed-translation";
 
 export function CubidSessionControl() {
@@ -42,7 +45,12 @@ export function CubidSessionControl() {
           <CheckCircle2 size={17} aria-hidden="true" />
           {t("signedInWithCubid")}
         </span>
-        <CubidSignOutButton className="inline-flex h-11 items-center justify-center rounded-md border border-[#cbd4c3] bg-white px-4 text-sm font-semibold text-[#2c3429] transition hover:bg-[#f1f4ec]">
+        <CubidSignOutButton
+          className="inline-flex h-11 items-center justify-center rounded-md border border-[#cbd4c3] bg-white px-4 text-sm font-semibold text-[#2c3429] transition hover:bg-[#f1f4ec]"
+          logoutOptions={{
+            extraParams: { client_id: cubidPublicConfig.clientId },
+          }}
+        >
           {tButton("signOut")}
         </CubidSignOutButton>
       </div>
