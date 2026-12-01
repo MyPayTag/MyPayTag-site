@@ -76,7 +76,9 @@ export function BrowserDemo() {
       clientId={publicConfig.clientId}
       issuer={publicConfig.issuer}
       postLogoutRedirectUri={
-        typeof window === "undefined" ? undefined : window.location.origin
+        typeof window === "undefined"
+          ? undefined
+          : new URL("/", window.location.origin).href
       }
       redirectUri={publicConfig.redirectUri}
       scope={["openid", "profile", "email"]}
@@ -150,7 +152,12 @@ function BrowserDemoPanel() {
         <div className="rounded-lg border border-[#dce2d6] bg-[#f8faf6] p-4">
           <div className="flex flex-wrap items-center gap-3">
             {auth.isAuthenticated ? (
-              <CubidSignOutButton className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#cfd6c7] bg-white px-4 text-sm font-semibold text-[#1d2a1e] transition hover:bg-[#eef3eb]">
+              <CubidSignOutButton
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#cfd6c7] bg-white px-4 text-sm font-semibold text-[#1d2a1e] transition hover:bg-[#eef3eb]"
+                logoutOptions={{
+                  extraParams: { client_id: publicConfig.clientId },
+                }}
+              >
                 Sign out
               </CubidSignOutButton>
             ) : (
