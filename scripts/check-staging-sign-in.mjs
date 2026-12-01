@@ -63,7 +63,7 @@ try {
     page.setDefaultTimeout(30000);
     return { context, fixture, page };
   }
-  let cases = local ? ['success', 'wrong-account', 'wrong-portal-account', 'wrong-state', 'denied', 'token-failure', 'launch-failure', 'timeout'] : ['approved-account-sign-in'];
+  let cases = local ? ['success', 'wrong-account', 'wrong-portal-account', 'wrong-reload-account', 'wrong-reload-schema', 'empty-reload-groups', 'wrong-state', 'denied', 'token-failure', 'launch-failure', 'timeout'] : ['approved-account-sign-in'];
   if (local && args[2]) { assert.ok(cases.includes(args[2]), 'UNKNOWN_CASE'); cases = [args[2]]; }
   for (const name of cases) {
     phase = name;
@@ -71,8 +71,15 @@ try {
     try {
       phase = `${name}:launch`;
       await beginSignIn(page, config.baseUrl);
-      if (name === 'wrong-account' || name === 'wrong-portal-account') {
-        await assert.rejects(assertLanding(page, config), new RegExp(name === 'wrong-account' ? 'ACCOUNT_MISMATCH' : 'PORTAL_ACCOUNT_MISMATCH'));
+      const expectedRejection = {
+        'wrong-account': 'ACCOUNT_MISMATCH',
+        'wrong-portal-account': 'PORTAL_ACCOUNT_MISMATCH',
+        'wrong-reload-account': 'RELOAD_PORTAL_ACCOUNT_MISMATCH',
+        'wrong-reload-schema': 'RELOAD_PORTAL_SCHEMA',
+        'empty-reload-groups': 'RELOAD_PORTAL_ACCOUNT_MISMATCH',
+      }[name];
+      if (expectedRejection) {
+        await assert.rejects(assertLanding(page, config), new RegExp(expectedRejection));
       } else if (['wrong-state', 'denied', 'token-failure', 'launch-failure', 'timeout'].includes(name)) {
         phase = `${name}:observe-failure`;
         if (name === 'launch-failure') {

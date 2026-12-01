@@ -100,7 +100,11 @@ exact same-origin `/auth/callback`, SDK completion, session issuer and expected
 account subject digest, authenticated portal response containing the expected
 owned Paytag digest, protected settings heading, and retained account/portal
 access after a full reload. Completion copy alone cannot pass. Negative fixtures
-must detect the wrong subject/portal owner, reject invalid state without token
+must detect the wrong subject/portal owner, and reject a reload that returns a
+foreign Paytag, empty groups, or an invalid schema even when its HTTP status is
+200 and the local session still matches. Both settings responses must carry the
+expected preferences schema and independently supplied owned-Paytag digest.
+The eleven local cases also reject invalid state without token
 exchange, remain anonymous after denial/token/discovery failure or bounded
 provider timeout, then recover through a fresh sign-in transaction. The shortened
 synthetic timeout tests the runner's recovery path, not LastPass or real provider
