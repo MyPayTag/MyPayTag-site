@@ -20,7 +20,8 @@
     "privacy:route-selection": "node scripts/check-route-selection-privacy.mjs",
     "typecheck": "tsc --noEmit",
     "test:marketing": "node --test scripts/test-early-access.mjs",
-    "check:staging-sign-in": "node scripts/check-staging-sign-in.mjs"
+    "check:staging-sign-in": "node scripts/check-staging-sign-in.mjs",
+    "check:indexing": "node scripts/check-indexing.mjs"
   },
   "dependencies": {
     "@cubid/auth": "^0.1.0",

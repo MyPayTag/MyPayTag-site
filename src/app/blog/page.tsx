@@ -4,6 +4,7 @@ import { BackButton } from "@/components/navigation/back-button";
 import { blogPosts } from "@/lib/blog-posts";
 
 export const metadata = {
+  alternates: { canonical: "/blog" },
   title: "MyPayTag Blog",
   description:
     "Product notes and developer guides for identity-based crypto payment resolution.",

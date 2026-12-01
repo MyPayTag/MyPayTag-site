@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
   if (!post) return {};
 
   return {
+    alternates: { canonical: `/blog/${post.slug}` },
     title: post.title,
     description: post.description,
   };
