@@ -104,3 +104,16 @@ sitemap). The Node module-type warning is pre-existing test-runner noise. No ful
 build was repeated because the orchestrator assigned the broader build to Ender.
 No hosted request, provider request, environment pull, grant change, deployment,
 push or GitHub mutation was performed.
+
+## PR #29 CI runner repair
+
+GitHub Actions run
+<https://github.com/MyPayTag/MyPayTag-site/actions/runs/46593223899> failed in
+`auth-regression` before tests because `ubuntu-latest` resolved to Ubuntu 26.04,
+which pinned Playwright 1.60.0 classifies as unsupported. The installed 1.60.0
+`playwright-core` platform registry marks Ubuntu 24.04 as officially supported,
+contains the `ubuntu24.04-x64` browser dependency table and has no Ubuntu 26.04
+table. Pinned only the auth-regression job to `ubuntu-24.04`; translation and
+indexing jobs, dependencies, product source and test commands are unchanged.
+The parent owns push and CI recheck; no local browser-suite repeat was needed for
+this runner-only repair.
