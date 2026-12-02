@@ -13,6 +13,7 @@ interface HistoryPageProps {
 }
 
 export const metadata = {
+  robots: { index: false, follow: false, noarchive: true },
   title: "Incoming Transaction History",
   description:
     "Backend-backed incoming transaction history grouped by paying app, PayToDapp, token, or chain.",
